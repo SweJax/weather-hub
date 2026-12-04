@@ -110,10 +110,12 @@ export function Settings(props: { d: WeatherData | null; status: Status; message
         <Card title="Moduler">
           {!d && <p class="muted">Ingen data ännu.</p>}
           {d?.modules.map((m) => (
-            <div class="dayrow" key={m.id}>
-              <span>{m.name} <small class="muted">{TYPE_NAMES[m.type] ?? m.type}</small></span>
+            <div class="dayrow module" key={m.id}>
+              <span><b>{m.name}</b> <small class="muted">{TYPE_NAMES[m.type] ?? m.type}</small></span>
               <span>
-                {m.battery != null && <b class={m.battery < 20 ? 'bad' : ''}>🔋 {m.battery}% </b>}
+                {m.battery != null && (
+                  <b class={`batt ${m.battery < 20 ? 'bad' : ''}`}><i><u style={`width:${Math.max(4, Math.min(100, m.battery))}%`} /></i>{m.battery} %</b>
+                )}
                 <small class={m.reachable === false ? 'bad' : 'muted'}>{m.reachable === false ? 'ej nåbar' : `senast ${time(m.lastSeen, d.tz)}`}</small>
               </span>
             </div>

@@ -35,32 +35,31 @@ export function Temperature({ d }: { d: WeatherData }) {
 
   return (
     <div class="stack">
-      <Card>
-        <div class="stats8">
+      <div class="tiles t4">
           <Stat label="Just nu" value={n1(o?.Temperature)} unit="°C" big />
           <Stat label="Lägst idag" value={n1(o?.min_temp)} unit="°C" sub={time(o?.date_min_temp, d.tz)} accent="var(--cold)" />
           <Stat label="Högst idag" value={n1(o?.max_temp)} unit="°C" sub={time(o?.date_max_temp, d.tz)} accent="var(--warm)" />
           <Stat label="Lägst senaste 7 d" value={n1(week?.value)} unit="°C" sub={week ? dayLabel(week.key) : undefined} />
           <Stat label="Högst denna månad" value={n1(hotM?.value)} unit="°C" sub={hotM ? dayLabel(hotM.key) : undefined} />
           <Stat label="Lägst denna månad" value={n1(coldM?.value)} unit="°C" sub={coldM ? dayLabel(coldM.key) : undefined} />
-          <Stat label="Varmast i år" value={n1(hot?.value)} unit="°C" sub={hot ? dayLabel(hot.key) : undefined} accent="var(--warm)" />
-          <Stat label="Kallast i år" value={n1(cold?.value)} unit="°C" sub={cold ? `${dayLabel(cold.key)} · ${frost} frostdagar · ${summer} sommardagar` : undefined} accent="var(--cold)" />
-        </div>
+          <Stat label="Varmast i år" value={n1(hot?.value)} unit="°C" sub={hot ? `${dayLabel(hot.key)} · ${summer} sommardagar` : undefined} accent="var(--warm)" />
+          <Stat label="Kallast i år" value={n1(cold?.value)} unit="°C" sub={cold ? `${dayLabel(cold.key)} · ${frost} frostdagar` : undefined} accent="var(--cold)" />
+      </div>
+      <Card title="Senaste dygnet" tone="warm" hint="°C">
+        <Line points={d.hourly.outTemp} color="var(--warm)" height={150} label={(t) => time(t, d.tz)} />
       </Card>
-      <Card title="Senaste dygnet">
-        <Line points={d.hourly.outTemp} color="var(--warm)" height={140} label={(t) => time(t, d.tz)} />
-      </Card>
-      <Card title="Temperatur per månad (°C)">
+      <Card title="Temperatur per månad" tone="warm" hint={mode === 'frostDays' ? 'antal dagar' : '°C'}>
         <div class="seg">
           {MODES.map(([m, l]) => <button key={m} class={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{l}</button>)}
         </div>
         <YearMonthTable
           rows={tableRows}
           highlight="none"
+          tone={mode === 'frostDays' ? 'cold' : 'temp'}
           totalLabel={mode === 'mean' ? 'År' : mode === 'frostDays' ? 'Summa' : 'År'}
           format={mode === 'frostDays' ? (v) => (v == null ? '–' : String(v)) : n1}
         />
-        <div class="muted small">Medel = medel av dygnets lägsta och högsta. Frostdag = lägsta under 0 °C. Sommardag = högsta minst 25 °C.</div>
+        <div class="note">Medel = medel av dygnets lägsta och högsta. Frostdag = lägsta under 0 °C. Sommardag = högsta minst 25 °C.</div>
       </Card>
     </div>
   );

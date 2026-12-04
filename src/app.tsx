@@ -15,8 +15,16 @@ const TABS: [string, string][] = [
   ['temp', 'Temperatur'],
   ['wind', 'Vind'],
   ['indoor', 'Inomhus'],
-  ['settings', '⚙'],
+  ['settings', 'Inställningar'],
 ];
+
+const Gear = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+    <circle cx="16" cy="7" r="2.6" />
+    <circle cx="8" cy="17" r="2.6" />
+  </svg>
+);
 
 function useClock() {
   const [now, setNow] = useState(Date.now());
@@ -82,23 +90,38 @@ export function App() {
   const lowBattery = data?.modules.filter((m) => m.battery != null && m.battery < 20) ?? [];
 
   return (
-    <div class={`app ${night ? 'night' : ''}`} onPointerDown={onTouch}>
+    <div class={`app ${night ? 'night' : ''} ${tab === 'overview' && data ? 'fit' : ''}`} onPointerDown={onTouch}>
       <header>
         <div class="clock">
           {time(now / 1000, tz)}
-          <span class="date">{dayLabel(today)} · v{isoWeek(today)}</span>
+          <span class="date">
+            <b>{dayLabel(today)}</b>
+            <span>vecka {isoWeek(today)}</span>
+          </span>
         </div>
         <nav>
           {TABS.map(([id, label]) => (
-            <button key={id} class={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
+            <button
+              key={id}
+              class={`${tab === id ? 'on' : ''} ${id === 'settings' ? 'icon' : ''}`}
+              aria-label={label}
+              onClick={() => setTab(id)}
+            >
+              {id === 'settings' ? <Gear /> : label}
+            </button>
           ))}
         </nav>
         <div class="status" onClick={refresh} title="Tryck för att uppdatera">
           {status === 'offline' && <span class="badge bad">Offline</span>}
           {status === 'error' && <span class="badge bad">Fel</span>}
           {stale && <span class="badge warn">Gammal data</span>}
-          {lowBattery.length > 0 && <span class="badge warn">🔋 {lowBattery.map((m) => m.name).join(', ')}</span>}
-          {data && <span class="muted">Uppdaterad {time(data.measuredAt || data.updatedAt / 1000, tz)}</span>}
+          {lowBattery.length > 0 && <span class="badge warn">Lågt batteri: {lowBattery.map((m) => m.name).join(', ')}</span>}
+          {data && (
+            <span class="updated">
+              <i class={status === 'ok' && !stale ? 'ok' : ''} />
+              Uppdaterad <b>{time(data.measuredAt || data.updatedAt / 1000, tz)}</b>
+            </span>
+          )}
         </div>
       </header>
       {message && status !== 'ok' && tab !== 'settings' && <div class="banner">{message}</div>}
